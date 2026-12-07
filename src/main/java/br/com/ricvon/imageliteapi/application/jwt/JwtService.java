@@ -1,10 +1,45 @@
 package br.com.ricvon.imageliteapi.application.jwt;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
 import br.com.ricvon.imageliteapi.domain.AccessToken;
 import br.com.ricvon.imageliteapi.domain.entity.User;
+import io.jsonwebtoken.Jwts;
 
 public class JwtService {
+
+    private final SecretKeyGenerator secretKeyGenerator;
+
     public AccessToken generateToken(User user) {
-        return new JwtService("");
+        var key = secretKeyGenerator.getKey();
+        var expirationDate = generateExpirationDate();
+        var claims = generateClaims(user);
+
+        String token = Jwts
+        .builder()
+        .signWith(key)
+        .subject(user.getEmail())
+        .expiration(expirationDate)
+        .claims(claims)
+        .compact();
+
+        return new AccessToken(token);
+    }
+
+    private Date generateExpirationDate() {
+        var expirationMinutes = 60;
+        LocalDateTime now = LocalDateTime.now().plusMinutes(expirationMinutes);
+        return Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    private Map<String, Object> generateClaims(User user) {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", user.getId());
+        claims.put("name", user.getName());
+        return claims;
     }
 }
