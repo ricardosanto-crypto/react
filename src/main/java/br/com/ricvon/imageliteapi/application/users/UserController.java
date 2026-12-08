@@ -31,9 +31,10 @@ public class UserController {
         }catch(DuplicatedTupleException e){
             Map<String, String> jsonResultado = Map.of("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(jsonResultado);
+        }
     }
 
-    @PostMapping("auth")
+    @PostMapping("/auth")
     public ResponseEntity authenticate(@RequestBody CredentialsDTO credentials) {
         try{
             var token = userService.authenticate(credentials.getEmail(), credentials.getPassword());

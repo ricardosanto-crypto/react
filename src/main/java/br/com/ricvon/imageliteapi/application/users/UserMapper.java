@@ -1,17 +1,16 @@
 package br.com.ricvon.imageliteapi.application.users;
 
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PostMapping;
+import br.com.ricvon.imageliteapi.domain.entity.User;
 
 @Component
 public class UserMapper {
 
-    @PostMapping 
     public User mapToUser(UserDTO dto) {
         return User.builder()
                 .email(dto.getEmail())
                 .name(dto.getName())
-                .password(dto.getPassword()).build();
+                .password(dto.getPassword())
+                .build();
     }
 }

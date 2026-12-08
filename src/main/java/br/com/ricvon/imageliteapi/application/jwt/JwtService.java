@@ -6,10 +6,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.stereotype.Service;
+
 import br.com.ricvon.imageliteapi.domain.AccessToken;
 import br.com.ricvon.imageliteapi.domain.entity.User;
 import io.jsonwebtoken.Jwts;
+import lombok.RequiredArgsConstructor;
 
+@Service
+@RequiredArgsConstructor
 public class JwtService {
 
     private final SecretKeyGenerator secretKeyGenerator;
