@@ -6,8 +6,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.crypto.KeyGenerator;
-
 import org.springframework.stereotype.Service;
 
 import br.com.ricvon.imageliteapi.domain.AccessToken;
@@ -54,10 +52,10 @@ public class JwtService {
         return claims;
     }
 
-    private String getEmailFromToken(String tokenJwt) {
+    public String getEmailFromToken(String tokenJwt) {
         try {
             JwtParser build = Jwts.parser()
-                    .verifyWith(KeyGenerator.getKey())
+                    .verifyWith(secretKeyGenerator.getKey())
                     .build();
             Jws<Claims> jwsClaims = build.parseSignedClaims(tokenJwt);
             Claims claims = jwsClaims.getPayload();
@@ -66,3 +64,4 @@ public class JwtService {
             throw new InvalidTokenException(e.getMessage());
         }
     }
+}
