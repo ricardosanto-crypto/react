@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
-
+import javax.crypto.SecretKey;
 import br.com.ricvon.imageliteapi.domain.AccessToken;
 import br.com.ricvon.imageliteapi.domain.entity.User;
 import io.jsonwebtoken.Claims;
@@ -17,16 +17,19 @@ import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
 
+
 @Service
 @RequiredArgsConstructor
 public class JwtService {
 
-    private final SecretKeyGenerator secretKeyGenerator;
+    private final SecretKeyGenerator keyGenerator;
 
-    public AccessToken generateToken(User user) {
-        var key = secretKeyGenerator.getKey();
-        var expirationDate = generateExpirationDate();
-        var claims = generateClaims(user);
+
+    public AccessToken generateToken(User user){
+
+        SecretKey key = keyGenerator.getKey();
+        Date expirationDate = generateExpirationDate();
+        var claims = generateTokenClaims(user);
 
         String token = Jwts
                 .builder()
@@ -39,26 +42,32 @@ public class JwtService {
         return new AccessToken(token);
     }
 
-    private Date generateExpirationDate() {
+
+    private Date generateExpirationDate(){
         var expirationMinutes = 60;
         LocalDateTime now = LocalDateTime.now().plusMinutes(expirationMinutes);
         return Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
     }
 
-    private Map<String, Object> generateClaims(User user) {
+    private Map<String, Object> generateTokenClaims(User user) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("id", user.getId());
         claims.put("name", user.getName());
-        return claims;
+        return  claims;
     }
 
-    public String getEmailFromToken(String tokenJwt) {
+    public String getEmailFromToken(String tokenJwt){
+
         try {
             JwtParser build = Jwts.parser()
-                    .verifyWith(secretKeyGenerator.getKey())
+                    .verifyWith(keyGenerator.getKey())
                     .build();
-            Jws<Claims> jwsClaims = build.parseSignedClaims(tokenJwt);
-            Claims claims = jwsClaims.getPayload();
+
+            Jws<Claims> jwsClaims = build
+                    .parseSignedClaims(tokenJwt);
+
+            Claims claims = jwsClaims
+                    .getPayload();
+
             return claims.getSubject();
         } catch (JwtException e) {
             throw new InvalidTokenException(e.getMessage());
